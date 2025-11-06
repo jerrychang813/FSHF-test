@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <title>分手恢复阶段测评 - FSHF Test</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {font-family: 'Microsoft Yahei', sans-serif; background: #f3f4f6; margin: 0; padding: 20px; color: #111827;}
+    h1, h2 {text-align: center; margin-bottom: 10px;}
+    .desc {text-align: center; color: #6b7280; margin-bottom: 20px;}
+    .card {background: #fff; max-width: 850px; margin: 0 auto 20px auto; padding: 20px; border-radius: 14px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);}
+    .question {margin-bottom: 16px;}
+    .question-title {font-weight: 600; margin-bottom: 8px;}
+    .scale {display: flex; gap: 8px; flex-wrap: wrap;}
+    .scale label {background: #f9fafb; border: 1px solid #e5e7eb; padding: 6px 10px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 4px;}
+    button {display: block; margin: 24px auto; background: #2563eb; color: #fff; border: none; border-radius: 9999px; padding: 12px 30px; font-size: 16px; cursor: pointer;}
+    button:hover {background: #1d4ed8;}
+    #result {max-width: 850px; margin: 0 auto;}
+    .result-box {background: #ecfdf3; border: 1px solid #bbf7d0; color: #064e3b; padding: 20px; border-radius: 12px; margin-bottom: 20px;}
+    .subscore {background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 15px; margin-top: 10px;}
+  </style>
+</head>
+<body>
+  <h1>分手恢复阶段测评（FSHF Test）</h1>
+  <p class="desc">请根据你「最近两周」的真实状态作答，1=完全不符合，5=非常符合</p>
+  <div id="form"></div>
+  <button id="submitBtn">提交测评</button>
+  <div id="result"></div>
+
+  <script>
+    const sections = {
+      A: ['我一想起这段关系就会明显心痛或想哭。','我经常会突然情绪崩一下，很难控制。','我会反复想“为什么他/她要这样对我”。','我最近的情绪波动比平时大很多。','我会因为分手的事影响到睡眠或食欲。'],
+      B: ['我仍然会频繁看他的社交账号/聊天记录。','我会幻想他/她有一天突然回头找我。','我觉得只有和他/她在一起我才会真正快乐。','我会拿现在遇到的人和他/她对比，然后觉得都不行。','如果他/她现在说要复合，我大概率会答应。'],
+      C: ['我经常反复想，是不是我做错了什么才导致分手。','我会过度放大对方的好，把他/她想得很完美。','我能比较理性地看见这段关系里双方都有限制。（反向）','我觉得这段关系的结束，对我来说可能也有成长的意义。（反向）','我能分清“感情失败”和“我不值得被爱”是两回事。（反向）'],
+      D: ['分手这件事影响我工作/学习的效率。','我会因为这件事不太想社交或出门。','我现在还能维持基本的生活节奏。（反向）','我能把注意力放回到自己的目标上。（反向）','我已经能和朋友比较平静地说起这件事。（反向）']
+    };
+    const form = document.getElementById('form');
+    for (let [key, list] of Object.entries(sections)) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      const h2 = document.createElement('h2');
+      h2.textContent = key + '区';
+      card.appendChild(h2);
+      list.forEach((q, idx) => {
+        const id = key + (idx + 1);
+        const div = document.createElement('div');
+        div.className = 'question';
+        div.innerHTML = `<div class='question-title'>${id}. ${q}</div><div class='scale' data-id='${id}'></div>`;
+        card.appendChild(div);
+      });
+      form.appendChild(card);
+    }
+    const scales = document.querySelectorAll('.scale');
+    scales.forEach(w => {
+      const id = w.getAttribute('data-id');
+      for (let i = 1; i <= 5; i++) {
+        const label = document.createElement('label');
+        const input = document.createElement('input');
+        input.type = 'radio'; input.name = id; input.value = i;
+        label.appendChild(input); label.append(' ' + i);
+        w.appendChild(label);
+      }
+    });
+    function getVal(name){const el=document.querySelector(`input[name="${name}"]:checked`);return el?Number(el.value):0;}
+    document.getElementById('submitBtn').addEventListener('click',()=>{
+      const emo = getVal('A1')+getVal('A2')+getVal('A3')+getVal('A4')+getVal('A5');
+      const attach = getVal('B1')+getVal('B2')+getVal('B3')+getVal('B4')+getVal('B5');
+      const cog = getVal('C1')+getVal('C2')+(6-getVal('C3'))+(6-getVal('C4'))+(6-getVal('C5'));
+      const func = getVal('D1')+getVal('D2')+(6-getVal('D3'))+(6-getVal('D4'))+(6-getVal('D5'));
+      const total = emo+attach+cog+func;
+      let stage='',advice='';
+      if(emo>=18||attach>=18){stage='急性创伤期';advice='你还在高情绪期，请减少刺激源（不反复看对方社交），先调节情绪与睡眠。';}
+      else if(attach>=15&&cog>=14){stage='复合幻想期';advice='表面好一点但心理仍未断开。建议记录“这段关系真实版本”帮助理智分离。';}
+      else if(cog>=15){stage='认知卡点期';advice='你在理性上知道该放下，但情绪仍有波动。建议做关系复盘，总结成长与经验。';}
+      else{stage='基本恢复期';advice='你已逐步恢复，可以开始新目标与社交，巩固自我成长。';}
+      document.getElementById('result').innerHTML=`<div class='card result-box'><h2>测评结果：${stage}</h2><p>${advice}</p></div><div class='card subscore'><p>情绪反应分：${emo}/25 ｜ 依恋残留分：${attach}/25 ｜ 认知重构分：${cog}/25 ｜ 功能受损分：${func}/25 ｜ 总困扰指数：${total}/100</p></div>`;
+      window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'});
+    });
+  </script>
+</body>
+</html>
